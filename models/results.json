@@ -1,0 +1,70 @@
+{
+  "naive_bayes": {
+    "name": "Naive Bayes",
+    "color": "#6C63FF",
+    "accuracy": 100.0,
+    "precision": 100.0,
+    "recall": 100.0,
+    "f1_score": 100.0,
+    "cv_mean": 100.0,
+    "cv_std": 0.0,
+    "confusion_matrix": [
+      [
+        110,
+        0
+      ],
+      [
+        0,
+        50
+      ]
+    ]
+  },
+  "logistic_regression": {
+    "name": "Logistic Regression",
+    "color": "#FF6584",
+    "accuracy": 100.0,
+    "precision": 100.0,
+    "recall": 100.0,
+    "f1_score": 100.0,
+    "cv_mean": 100.0,
+    "cv_std": 0.0,
+    "confusion_matrix": [
+      [
+        110,
+        0
+      ],
+      [
+        0,
+        50
+      ]
+    ]
+  },
+  "svm": {
+    "name": "Support Vector Machine",
+    "color": "#43E97B",
+    "accuracy": 100.0,
+    "precision": 100.0,
+    "recall": 100.0,
+    "f1_score": 100.0,
+    "cv_mean": 100.0,
+    "cv_std": 0.0,
+    "confusion_matrix": [
+      [
+        110,
+        0
+      ],
+      [
+        0,
+        50
+      ]
+    ]
+  },
+  "best_model": "naive_bayes",
+  "dataset_stats": {
+    "total": 800,
+    "spam": 250,
+    "ham": 550,
+    "train_size": 640,
+    "test_size": 160
+  }
+}

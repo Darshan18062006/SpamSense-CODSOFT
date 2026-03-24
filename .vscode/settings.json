@@ -1,0 +1,14 @@
+{
+  "python.defaultInterpreterPath": "python",
+  "python.formatting.provider": "black",
+  "editor.formatOnSave": false,
+  "files.exclude": {
+    "**/__pycache__": true,
+    "**/*.pyc": true,
+    "models/*.pkl": false
+  },
+  "editor.rulers": [88],
+  "python.linting.enabled": true,
+  "python.linting.pylintEnabled": false,
+  "python.linting.flake8Enabled": true
+}

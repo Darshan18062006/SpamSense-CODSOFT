@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SpamSense — SMS Spam Classifier</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap"/>
+  <link rel="stylesheet" href="static/css/style.css"/>
+</head>
+<body>
+
+<!-- ── BACKGROUND GRID ── -->
+<div class="grid-bg"></div>
+<div class="noise-overlay"></div>
+
+<!-- ── HEADER ── -->
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <span class="logo-icon">⚡</span>
+      <span class="logo-text">SpamSense</span>
+    </div>
+    <nav class="nav-tabs">
+      <button class="nav-tab active" data-tab="classify">Classify</button>
+      <button class="nav-tab" data-tab="analytics">Analytics</button>
+      <button class="nav-tab" data-tab="batch">Batch</button>
+      <button class="nav-tab" data-tab="train">Train</button>
+    </nav>
+    <div class="status-pill" id="statusPill">
+      <span class="status-dot"></span>
+      <span class="status-text">Checking...</span>
+    </div>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- TAB: CLASSIFY -->
+<!-- ══════════════════════════════════════════════ -->
+<main class="main">
+<section class="tab-panel active" id="tab-classify">
+  <div class="hero">
+    <h1 class="hero-title">Detect SMS Spam<br/><em>Instantly.</em></h1>
+    <p class="hero-sub">Powered by Naive Bayes · Logistic Regression · SVM</p>
+  </div>
+
+  <div class="classify-layout">
+    <!-- Input Card -->
+    <div class="card input-card">
+      <div class="card-header">
+        <span class="card-label">MESSAGE INPUT</span>
+        <div class="model-selector">
+          <label>Model:</label>
+          <select id="modelSelect">
+            <option value="best">🏆 Best Model</option>
+            <option value="naive_bayes">Naive Bayes</option>
+            <option value="logistic_regression">Logistic Regression</option>
+            <option value="svm">SVM</option>
+          </select>
+        </div>
+      </div>
+      <textarea id="messageInput" placeholder="Paste or type an SMS message here…&#10;&#10;e.g. WINNER!! You've been selected to receive a £900 prize reward! Call now." spellcheck="false"></textarea>
+      <div class="char-counter"><span id="charCount">0</span> characters</div>
+      <div class="input-actions">
+        <button class="btn-ghost" id="clearBtn">Clear</button>
+        <button class="btn-ghost" id="exampleSpamBtn">Try Spam Example</button>
+        <button class="btn-ghost" id="exampleHamBtn">Try Ham Example</button>
+        <button class="btn-primary" id="classifyBtn">Classify →</button>
+      </div>
+    </div>
+
+    <!-- Result Card -->
+    <div class="card result-card" id="resultCard">
+      <div class="result-placeholder" id="resultPlaceholder">
+        <div class="placeholder-icon">🔍</div>
+        <p>Your classification result will appear here</p>
+      </div>
+
+      <div class="result-content hidden" id="resultContent">
+        <!-- Verdict -->
+        <div class="verdict-block" id="verdictBlock">
+          <div class="verdict-icon" id="verdictIcon"></div>
+          <div class="verdict-label" id="verdictLabel"></div>
+          <div class="verdict-confidence" id="verdictConfidence"></div>
+        </div>
+
+        <!-- Probability Bar -->
+        <div class="prob-section">
+          <div class="prob-label-row">
+            <span class="ham-label">✅ Legitimate</span>
+            <span class="spam-label">🚨 Spam</span>
+          </div>
+          <div class="prob-bar-track">
+            <div class="prob-bar-fill" id="probBarFill"></div>
+            <div class="prob-bar-marker" id="probBarMarker"></div>
+          </div>
+          <div class="prob-pct-row">
+            <span id="hamPct">0%</span>
+            <span id="spamPct">0%</span>
+          </div>
+        </div>
+
+        <!-- Indicators -->
+        <div class="indicators-section" id="indicatorsSection">
+          <div class="section-title">Spam Indicators</div>
+          <div class="indicators-list" id="indicatorsList"></div>
+        </div>
+
+        <!-- Stats Row -->
+        <div class="stats-row">
+          <div class="stat-chip">
+            <span class="stat-icon">⏱</span>
+            <span id="statTime">—</span>
+            <span class="stat-unit">ms</span>
+          </div>
+          <div class="stat-chip">
+            <span class="stat-icon">🤖</span>
+            <span id="statModel">—</span>
+          </div>
+          <div class="stat-chip">
+            <span class="stat-icon">📝</span>
+            <span id="statWords">—</span>
+            <span class="stat-unit">words</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- History -->
+  <div class="history-section" id="historySection" style="display:none">
+    <div class="section-title-row">
+      <h3>Recent Classifications</h3>
+      <button class="btn-ghost small" id="clearHistoryBtn">Clear</button>
+    </div>
+    <div class="history-list" id="historyList"></div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- TAB: ANALYTICS -->
+<!-- ══════════════════════════════════════════════ -->
+<section class="tab-panel" id="tab-analytics">
+  <div class="analytics-header">
+    <h2>Model Performance Analytics</h2>
+    <p>Compare all three classifiers across key metrics</p>
+  </div>
+
+  <div id="analyticsContent">
+    <div class="loading-state" id="analyticsLoading">
+      <div class="spinner"></div>
+      <p>Loading model results…</p>
+    </div>
+    <div id="analyticsData" class="hidden">
+      <!-- Model Cards -->
+      <div class="model-cards-grid" id="modelCardsGrid"></div>
+
+      <!-- Charts -->
+      <div class="charts-grid">
+        <div class="card chart-card">
+          <div class="card-header"><span class="card-label">METRICS COMPARISON</span></div>
+          <canvas id="metricsChart" height="260"></canvas>
+        </div>
+        <div class="card chart-card">
+          <div class="card-header"><span class="card-label">CONFUSION MATRIX</span></div>
+          <div class="cm-selector">
+            <button class="cm-btn active" data-model="naive_bayes">Naive Bayes</button>
+            <button class="cm-btn" data-model="logistic_regression">Log. Reg.</button>
+            <button class="cm-btn" data-model="svm">SVM</button>
+          </div>
+          <div class="confusion-matrix" id="confusionMatrix"></div>
+        </div>
+      </div>
+
+      <!-- Dataset Stats -->
+      <div class="card dataset-card">
+        <div class="card-header"><span class="card-label">DATASET STATISTICS</span></div>
+        <div class="dataset-stats" id="datasetStats"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- TAB: BATCH -->
+<!-- ══════════════════════════════════════════════ -->
+<section class="tab-panel" id="tab-batch">
+  <div class="analytics-header">
+    <h2>Batch Classification</h2>
+    <p>Classify multiple messages at once — one message per line</p>
+  </div>
+
+  <div class="batch-layout">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-label">INPUT (one message per line)</span>
+        <button class="btn-ghost small" id="batchExampleBtn">Load Examples</button>
+      </div>
+      <textarea id="batchInput" class="batch-textarea" placeholder="Enter messages here, one per line…"></textarea>
+      <div class="input-actions">
+        <span id="batchLineCount" class="char-counter">0 messages</span>
+        <button class="btn-primary" id="batchClassifyBtn">Classify All →</button>
+      </div>
+    </div>
+
+    <div class="card" id="batchResultCard" style="display:none">
+      <div class="card-header">
+        <span class="card-label">BATCH RESULTS</span>
+        <div class="batch-summary" id="batchSummary"></div>
+      </div>
+      <div class="batch-results-list" id="batchResultsList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- TAB: TRAIN -->
+<!-- ══════════════════════════════════════════════ -->
+<section class="tab-panel" id="tab-train">
+  <div class="analytics-header">
+    <h2>Model Training</h2>
+    <p>Train all classifiers on the SMS Spam Collection Dataset</p>
+  </div>
+
+  <div class="train-layout">
+    <div class="card train-info-card">
+      <div class="card-header"><span class="card-label">PIPELINE OVERVIEW</span></div>
+      <div class="pipeline-steps">
+        <div class="pipeline-step">
+          <div class="step-num">01</div>
+          <div class="step-content">
+            <div class="step-title">Data Loading</div>
+            <div class="step-desc">Downloads UCI SMS Spam Collection via kagglehub</div>
+          </div>
+        </div>
+        <div class="pipeline-arrow">↓</div>
+        <div class="pipeline-step">
+          <div class="step-num">02</div>
+          <div class="step-content">
+            <div class="step-title">Preprocessing</div>
+            <div class="step-desc">Lowercasing · URL normalization · Stemming · Stop-word removal</div>
+          </div>
+        </div>
+        <div class="pipeline-arrow">↓</div>
+        <div class="pipeline-step">
+          <div class="step-num">03</div>
+          <div class="step-content">
+            <div class="step-title">TF-IDF Vectorization</div>
+            <div class="step-desc">8,000 features · bigrams · sublinear TF</div>
+          </div>
+        </div>
+        <div class="pipeline-arrow">↓</div>
+        <div class="pipeline-step">
+          <div class="step-num">04</div>
+          <div class="step-content">
+            <div class="step-title">Model Training</div>
+            <div class="step-desc">Naive Bayes · Logistic Regression · Linear SVM with 5-fold CV</div>
+          </div>
+        </div>
+        <div class="pipeline-arrow">↓</div>
+        <div class="pipeline-step">
+          <div class="step-num">05</div>
+          <div class="step-content">
+            <div class="step-title">Evaluation & Saving</div>
+            <div class="step-desc">Metrics computed · Best model selected · Pipelines persisted</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card train-action-card">
+      <div class="card-header"><span class="card-label">TRAIN MODELS</span></div>
+      <div class="train-note">
+        <strong>Note:</strong> Training runs on the server. Make sure you have run:<br/>
+        <code>pip install -r requirements.txt</code><br/>
+        and optionally set up Kaggle credentials for dataset download.
+      </div>
+      <div class="train-btn-wrap">
+        <button class="btn-primary large" id="trainBtn">🚀 Start Training</button>
+      </div>
+      <div class="train-log" id="trainLog" style="display:none">
+        <div class="log-header">Training Log</div>
+        <div class="log-body" id="logBody"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="static/js/app.js"></script>
+</body>
+</html>
